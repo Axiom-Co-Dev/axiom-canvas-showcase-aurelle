@@ -2,7 +2,7 @@
   "name": "aurelle-website",
   "private": true,
   "version": "1.0.0",
-  "description": "AURELLE \u2014 Contemporary Scandinavian luxury furniture & interior design website",
+  "description": "AURELLE — Contemporary Scandinavian luxury furniture & interior design website",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -13,5 +13,8 @@
     "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",
     "motion": "^15.0.3"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }
