@@ -1,6 +1,6 @@
 # AURELLE — Contemporary Scandinavian Luxury Furniture & Interiors
 
-A complete static website for **AURELLE**, a fictional Copenhagen furniture and interior-design studio. The build follows the "Agent Playbooks" pipeline: brand strategy, art direction, design system, a fully handcrafted front end and an automated QA gate.
+A complete static website for **AURELLE**, a fictional Copenhagen furniture and interior-design studio. **Made with Axiom Canvas** — a website frontend builder. The build follows the "Agent Playbooks" pipeline: brand strategy, art direction, design system, a fully handcrafted front end and an automated QA gate.
 
 - **Visual direction:** warm minimalism — bone `#F4F1EB`, sand `#D6CABB`, ink `#242522`, stone `#777968`, paper `#FBFAF7`
 - **Typography:** Cormorant Garamond (display) + DM Sans (interface), self-hosted latin subsets
