@@ -55,7 +55,7 @@ Every page embeds the product catalogue, the search index and the EN/DA interfac
 
 ### Interactions
 
-- **Preloader (home page only):** real loading milestones (fonts, hero image, window load), visual progress, final line hold; **skippable** by click / `Esc` / `Space`; hard cap well under 2.5 s; shown **once per session** (`sessionStorage['aurelle.introSeen']`); skipped entirely under `prefers-reduced-motion` and on deep pages so LCP is never blocked.
+- **Preloader — “Linen Veil” (home page only):** a woven sand-linen panel with the centred AURELLE wordmark, a single “Copenhagen · MMXXVI” caption and a hairline rule filled by real load milestones (fonts, hero image, window load) — no percentage, no tagline. On completion the wordmark and caption fade, the linen lifts away with a soft trailing edge, and the hero settles in underneath (image 1.075 → 1.03, display lines rising, items fading up). **Skippable** by click / `Esc` / `Space` from the first frame; loading is capped at 1 s and the full exit completes in ~1.9 s (worst case ≈ 2.2 s, hard inline fallback at 2.5 s); shown **once per session** (`sessionStorage['aurelle.introSeen']`); skipped entirely under `prefers-reduced-motion` and on deep pages so LCP is never blocked.
 - **Header:** transparent overlay header on home, spaces, project pages and Our Story turning solid on scroll; utility strip with search, favourites and bag counters.
 - **Navigation drawer:** full-screen editorial menu with stagger entrance.
 - **Search:** instant client-side search across products, spaces and journal, accented/case-insensitive, grouped results, suggestion chips, empty state, `/` and `⌘/Ctrl+K` shortcuts.
@@ -162,7 +162,7 @@ Coverage highlights:
 - zero console errors / page errors while browsing every page
 - no horizontal overflow across the width matrix (320 → 1920 px)
 - axe-core: zero serious or critical violations on every page, plus open-dialog states (search, bag drawer, mobile menu)
-- preloader: appears once, finishes under budget, skip by click / `Esc` / `Space`, absent on repeat loads and with reduced motion
+- Linen Veil preloader: appears once, finishes under budget, skip by click / `Esc` / `Space`, absent on repeat loads and with reduced motion
 - dialogs: open/close, backdrop, `Esc`, focus handling, body scroll lock
 - search: results, grouping, empty state, shortcuts
 - favourites and bag: add/remove, quantity increment/decrement, persistence, currency re-render, empty states, contact handoff

@@ -1499,12 +1499,13 @@ function initPageTransitions() {
 /* Hero entrance + intro preloader                                     */
 /* ------------------------------------------------------------------ */
 
-function startHeroEntrance() {
+function startHeroEntrance(baseDelay = 0) {
   if (reduceMotion) return;
   const hero = $('[data-hero]');
   if (!hero) return;
   const lines = $$('[data-hero-line]', hero);
   const items = $$('[data-hero-item]', hero);
+  const media = $('.hero__media img', hero);
 
   // Set the start frame inline before the intro classes are removed.
   lines.forEach((line) => {
@@ -1514,29 +1515,37 @@ function startHeroEntrance() {
     item.style.opacity = '0';
   });
 
-  try {
-    if (lines.length) {
-      animate(lines, { y: ['112%', '0%'] }, { duration: 1, delay: stagger(0.09), ease: EASE });
+  const begin = () => {
+    try {
+      if (lines.length) {
+        animate(lines, { y: ['112%', '0%'] }, { duration: 1.05, delay: stagger(0.09), ease: EASE });
+      }
+      if (media) {
+        // The hero settles as the linen lifts, rather than switching on.
+        animate(media, { scale: [1.075, 1.03] }, { duration: 1.7, ease: EASE });
+      }
+    } catch {
+      lines.forEach((line) => {
+        line.style.transform = '';
+      });
+      if (media) media.style.transform = '';
     }
-    if (items.length) {
-      setTimeout(() => {
-        try {
-          animate(items, { opacity: [0, 1], y: [14, 0] }, { duration: 0.75, delay: stagger(0.07), ease: EASE });
-        } catch {
-          items.forEach((item) => {
-            item.style.opacity = '';
-            item.style.transform = '';
-          });
-        }
-      }, 360);
-    }
-  } catch {
-    lines.forEach((line) => {
-      line.style.transform = '';
-    });
-    items.forEach((item) => {
-      item.style.opacity = '';
-    });
+  };
+
+  if (baseDelay > 0) setTimeout(begin, baseDelay * 1000);
+  else begin();
+
+  if (items.length) {
+    setTimeout(() => {
+      try {
+        animate(items, { opacity: [0, 1], y: [14, 0] }, { duration: 0.8, delay: stagger(0.07), ease: EASE });
+      } catch {
+        items.forEach((item) => {
+          item.style.opacity = '';
+          item.style.transform = '';
+        });
+      }
+    }, (baseDelay + 0.34) * 1000);
   }
 }
 
@@ -1550,17 +1559,21 @@ function initIntro() {
     return;
   }
 
+  const veil = $('[data-intro-veil]', intro);
+  const wordmark = $('[data-intro-wordmark]', intro);
+  const caption = $('[data-intro-caption]', intro);
+  const progress = $('[data-intro-progress]', intro);
   const bar = $('[data-intro-line]', intro);
-  const percent = $('[data-intro-percent]', intro);
-  const final = $('[data-intro-final]', intro);
   const skipBtn = $('[data-intro-skip]', intro);
 
-  const MIN_MS = 700;
-  const CAP_MS = 1700; // hard ceiling for loading; final quote holds ~0.45s → ≤ 2.15s
-  const FINAL_HOLD = 430;
+  const MIN_MS = 560;
+  const CAP_MS = 1000; // hard ceiling for loading; exit ≈ 0.95s → ≤ 2.5s overall
+  const EXIT_MS = 780;
+  const EXIT_DELAY = 70;
   const start = performance.now();
 
   let done = false;
+  let heroStarted = false;
   let raf = 0;
   let loaded = 0;
 
@@ -1602,7 +1615,6 @@ function initIntro() {
   const paint = (value) => {
     const v = Math.max(0, Math.min(1, value));
     if (bar) bar.style.transform = `scaleX(${v.toFixed(4)})`;
-    if (percent) percent.textContent = `${Math.round(v * 100)}%`;
   };
   paint(0);
 
@@ -1613,14 +1625,21 @@ function initIntro() {
     if (skipBtn) skipBtn.removeEventListener('click', onSkip);
   };
 
-  function end() {
-    html.classList.remove('intro-pending', 'intro-lock');
-    if (intro) intro.setAttribute('aria-hidden', 'true');
-    window.dispatchEvent(new CustomEvent('aurelle:intro-done'));
-    startHeroEntrance();
+  function launchHero(delay = 0) {
+    if (heroStarted) return;
+    heroStarted = true;
+    startHeroEntrance(delay);
   }
 
-  function finish(withFinal) {
+  function end(runHero = true) {
+    html.classList.remove('intro-pending', 'intro-lock');
+    intro.classList.remove('is-leaving');
+    intro.setAttribute('aria-hidden', 'true');
+    window.dispatchEvent(new CustomEvent('aurelle:intro-done'));
+    if (runHero) launchHero(0);
+  }
+
+  function finish(withExit) {
     if (done) return;
     done = true;
     cancelAnimationFrame(raf);
@@ -1630,20 +1649,42 @@ function initIntro() {
     } catch {
       /* storage unavailable */
     }
-    if (!withFinal || reduceMotion) {
-      end();
+    if (!withExit || reduceMotion) {
+      end(true);
       return;
     }
+
     paint(1);
-    if (final) {
-      final.style.visibility = 'visible';
-      try {
-        animate(final, { opacity: [0, 1], y: [10, 0] }, { duration: 0.42, ease: EASE });
-      } catch {
-        final.style.opacity = '1';
+    intro.classList.add('is-leaving');
+    // Hero begins arriving beneath the lifting linen.
+    launchHero(0.1);
+
+    let settled = false;
+    const settle = () => {
+      if (settled) return;
+      settled = true;
+      end(false);
+    };
+
+    const fadeTargets = [wordmark, caption, progress, skipBtn].filter(Boolean);
+    try {
+      if (fadeTargets.length) {
+        animate(fadeTargets, { opacity: [1, 0], y: [0, -10] }, { duration: 0.26, ease: EASE_IN });
       }
+      const lift = veil
+        ? animate(
+            veil,
+            { y: ['0%', '-100%'] },
+            { duration: EXIT_MS / 1000, delay: EXIT_DELAY / 1000, ease: [0.72, 0, 0.16, 1] }
+          )
+        : null;
+      setTimeout(settle, EXIT_MS + EXIT_DELAY + 110);
+      if (lift && lift.finished && typeof lift.finished.then === 'function') {
+        lift.finished.then(settle).catch(settle);
+      }
+    } catch {
+      settle();
     }
-    setTimeout(end, FINAL_HOLD);
   }
 
   function onSkip(e) {

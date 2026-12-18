@@ -306,16 +306,16 @@ function dialogs(prefix, intro = false) {
 </dialog>
 
 ${intro ? `<div class="intro" id="intro" role="status" aria-label="Loading AURELLE">
-  <div class="intro__inner">
-    <p class="intro__wordmark" data-intro-wordmark>AURELLE</p>
-    <p class="intro__tagline" data-intro-tagline>Objects that make a space feel like yours.</p>
-    <div class="intro__progress" data-intro-progress>
-      <div class="intro__track"><span class="intro__line" data-intro-line></span></div>
-      <span class="intro__percent" data-intro-percent>0%</span>
+  <div class="intro__veil" data-intro-veil>
+    <div class="intro__center">
+      <p class="intro__wordmark" data-intro-wordmark>AURELLE</p>
+      <p class="intro__caption" data-intro-caption>Copenhagen · MMXXVI</p>
     </div>
-    <p class="intro__final" data-intro-final>A quieter kind of luxury.</p>
+    <div class="intro__progress" data-intro-progress aria-hidden="true">
+      <span class="intro__line" data-intro-line></span>
+    </div>
+    <button class="intro__skip" type="button" data-intro-skip><span data-i18n="common.skipIntro">Skip intro</span></button>
   </div>
-  <button class="intro__skip" type="button" data-intro-skip><span data-i18n="common.skipIntro">Skip intro</span></button>
 </div>` : ''}
 
 <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>`;
@@ -361,7 +361,7 @@ export function htmlShell({
   <link rel="preload" href="${prefix}assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="${prefix}assets/css/styles.css">
   ${headExtra}
-  <script>(function(){var d=document.documentElement;d.classList.add('js');try{var l=localStorage.getItem('aurelle.lang');if(l==='da'){d.lang='da';}}catch(e){}try{var seen=sessionStorage.getItem('aurelle.introSeen');var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(!seen&&!reduce&&d.hasAttribute('data-intro')){d.classList.add('intro-pending');setTimeout(function(){d.classList.remove('intro-pending','intro-lock');},3200);}}catch(e){}})();</script>
+  <script>(function(){var d=document.documentElement;d.classList.add('js');try{var l=localStorage.getItem('aurelle.lang');if(l==='da'){d.lang='da';}}catch(e){}try{var seen=sessionStorage.getItem('aurelle.introSeen');var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(!seen&&!reduce&&d.hasAttribute('data-intro')){d.classList.add('intro-pending');setTimeout(function(){d.classList.remove('intro-pending','intro-lock');},2500);}}catch(e){}})();</script>
 </head>
 <body class="${bodyClass}${overlay ? ' has-overlay-header' : ''}">
   ${header(prefix, current, overlay)}

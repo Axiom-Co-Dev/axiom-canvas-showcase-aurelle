@@ -698,19 +698,17 @@ a:hover .zoom-frame img,
   color: var(--c-ink);
 }
 
-/* ---------- Intro / preloader ---------- */
+/* ---------- Intro / preloader: Linen Veil ---------- */
 .intro {
   display: none;
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: var(--c-paper);
   color: var(--c-ink);
 }
 
 html.intro-pending .intro {
-  display: grid;
-  place-items: center;
+  display: block;
 }
 
 html.intro-pending .hero [data-hero-line] {
@@ -721,85 +719,96 @@ html.intro-pending .hero [data-hero-item] {
   opacity: 0;
 }
 
-.intro__inner {
-  position: relative;
+.intro__veil {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: #d8cdbd;
+  background-image:
+    radial-gradient(115% 85% at 50% 36%, rgba(255, 251, 243, 0.62) 0%, rgba(255, 251, 243, 0) 64%),
+    radial-gradient(90% 70% at 50% 100%, rgba(73, 59, 41, 0.14) 0%, rgba(73, 59, 41, 0) 70%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.1) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(0deg, rgba(66, 52, 34, 0.055) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(66, 52, 34, 0.035) 0 2px, transparent 2px 11px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.06) 0 2px, transparent 2px 13px);
+  will-change: transform;
+}
+
+/* Soft trailing edge while the linen lifts away from the hero. */
+.intro__veil::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -28px;
+  height: 28px;
+  background: linear-gradient(to bottom, rgba(45, 34, 20, 0.16), rgba(45, 34, 20, 0));
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.intro.is-leaving .intro__veil::after {
+  opacity: 1;
+}
+
+.intro.is-leaving {
+  pointer-events: none;
+}
+
+.intro__center {
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
+  width: min(760px, 90vw);
   padding: 24px;
-  width: min(600px, 88vw);
+  text-align: center;
 }
 
 .intro__wordmark {
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(1.9rem, 4.4vw, 3rem);
-  letter-spacing: 0.42em;
-  padding-left: 0.42em;
+  font-size: clamp(1.85rem, 5.8vw, 4.4rem);
+  letter-spacing: 0.46em;
+  padding-left: 0.46em;
   text-transform: uppercase;
   line-height: 1;
   color: var(--c-ink);
 }
 
-.intro__tagline {
-  margin-top: 16px;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(1.15rem, 2vw, 1.5rem);
-  line-height: 1.4;
-  color: var(--c-text-soft);
+.intro__caption {
+  margin-top: clamp(18px, 2.6vh, 28px);
+  padding-left: 0.28em;
+  font-family: var(--font-sans);
+  font-size: clamp(0.6rem, 1.2vw, 0.68rem);
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(36, 37, 34, 0.8);
 }
 
 .intro__progress {
-  margin-top: clamp(36px, 8vh, 72px);
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  width: 100%;
-  max-width: 320px;
-}
-
-.intro__track {
-  flex: 1;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(64px, 9vh, 86px);
+  width: min(300px, 42vw);
   height: 1px;
-  background: rgba(36, 37, 34, 0.18);
+  margin: 0 auto;
+  background: rgba(36, 37, 34, 0.16);
   overflow: hidden;
 }
 
 .intro__line {
   display: block;
-  height: 100%;
   width: 100%;
+  height: 100%;
   background: var(--c-ink);
   transform-origin: left center;
   transform: scaleX(0);
-}
-
-.intro__percent {
-  min-width: 44px;
-  text-align: right;
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  font-variant-numeric: tabular-nums;
-  color: var(--c-ink);
-}
-
-.intro__final {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(1.7rem, 3.4vw, 2.6rem);
-  line-height: 1.25;
-  color: var(--c-ink);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
 }
 
 .intro__skip {
@@ -809,14 +818,14 @@ html.intro-pending .hero [data-hero-item] {
   background: none;
   border: 0;
   padding: 8px 0;
-  color: var(--c-text-soft);
-  font-size: 0.66rem;
+  color: rgba(36, 37, 34, 0.84);
+  font-size: 0.64rem;
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   text-decoration: underline;
   text-underline-offset: 6px;
-  text-decoration-color: rgba(36, 37, 34, 0.35);
+  text-decoration-color: rgba(36, 37, 34, 0.32);
 }
 
 .intro__skip:hover {
