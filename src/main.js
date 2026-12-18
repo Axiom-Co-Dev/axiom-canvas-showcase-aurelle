@@ -13,6 +13,10 @@ const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EASE = [0.22, 1, 0.36, 1];
 const EASE_IN = [0.4, 0, 1, 1];
+// Shared by the linen scrim dissolve and the hero image settle so both read
+// as one motion. The scrim drifts up only slightly while it fades out.
+const INTRO_EXIT_MS = 950;
+const INTRO_EXIT_EASE = [0.37, 0, 0.18, 1];
 
 /* ------------------------------------------------------------------ */
 /* Embedded data                                                       */
@@ -1517,18 +1521,30 @@ function startHeroEntrance(baseDelay = 0) {
 
   const begin = () => {
     try {
-      if (lines.length) {
-        animate(lines, { y: ['112%', '0%'] }, { duration: 1.05, delay: stagger(0.09), ease: EASE });
-      }
       if (media) {
-        // The hero settles as the linen lifts, rather than switching on.
-        animate(media, { scale: [1.075, 1.03] }, { duration: 1.7, ease: EASE });
+        // One timeline with the linen dissolve: the room settles as the scrim clears.
+        animate(
+          media,
+          { scale: [1.06, 1.03] },
+          { duration: INTRO_EXIT_MS / 1000, ease: INTRO_EXIT_EASE }
+        );
       }
     } catch {
-      lines.forEach((line) => {
-        line.style.transform = '';
-      });
       if (media) media.style.transform = '';
+    }
+
+    // The headline rises a beat after the scrim begins to clear, while the
+    // intro wordmark is already fading, so the two titles never fight.
+    if (lines.length) {
+      setTimeout(() => {
+        try {
+          animate(lines, { y: ['112%', '0%'] }, { duration: 1.05, delay: stagger(0.085), ease: EASE });
+        } catch {
+          lines.forEach((line) => {
+            line.style.transform = '';
+          });
+        }
+      }, (baseDelay + 0.2) * 1000);
     }
   };
 
@@ -1538,14 +1554,14 @@ function startHeroEntrance(baseDelay = 0) {
   if (items.length) {
     setTimeout(() => {
       try {
-        animate(items, { opacity: [0, 1], y: [14, 0] }, { duration: 0.8, delay: stagger(0.07), ease: EASE });
+        animate(items, { opacity: [0, 1], y: [14, 0] }, { duration: 0.85, delay: stagger(0.07), ease: EASE });
       } catch {
         items.forEach((item) => {
           item.style.opacity = '';
           item.style.transform = '';
         });
       }
-    }, (baseDelay + 0.34) * 1000);
+    }, (baseDelay + 0.42) * 1000);
   }
 }
 
@@ -1567,9 +1583,8 @@ function initIntro() {
   const skipBtn = $('[data-intro-skip]', intro);
 
   const MIN_MS = 560;
-  const CAP_MS = 1000; // hard ceiling for loading; exit ≈ 0.95s → ≤ 2.5s overall
-  const EXIT_MS = 780;
-  const EXIT_DELAY = 70;
+  const CAP_MS = 1000; // hard ceiling for loading; exit ≈ 1.03s → ≤ 2.5s overall
+  const EXIT_MS = INTRO_EXIT_MS;
   const start = performance.now();
 
   let done = false;
@@ -1632,11 +1647,11 @@ function initIntro() {
   }
 
   function end(runHero = true) {
+    if (runHero) launchHero(0);
     html.classList.remove('intro-pending', 'intro-lock');
     intro.classList.remove('is-leaving');
     intro.setAttribute('aria-hidden', 'true');
     window.dispatchEvent(new CustomEvent('aurelle:intro-done'));
-    if (runHero) launchHero(0);
   }
 
   function finish(withExit) {
@@ -1656,8 +1671,9 @@ function initIntro() {
 
     paint(1);
     intro.classList.add('is-leaving');
-    // Hero begins arriving beneath the lifting linen.
-    launchHero(0.1);
+    // Hero starts arriving on the same beat as the dissolve, so the headline
+    // is already rising while the linen is still half visible.
+    launchHero(0);
 
     let settled = false;
     const settle = () => {
@@ -1666,21 +1682,30 @@ function initIntro() {
       end(false);
     };
 
-    const fadeTargets = [wordmark, caption, progress, skipBtn].filter(Boolean);
+    const header = $('[data-site-header]');
+    const uiFade = [progress, skipBtn].filter(Boolean);
+    const wordFade = [wordmark, caption].filter(Boolean);
     try {
-      if (fadeTargets.length) {
-        animate(fadeTargets, { opacity: [1, 0], y: [0, -10] }, { duration: 0.26, ease: EASE_IN });
+      if (header) {
+        animate(header, { opacity: [0, 1] }, { duration: 0.65, delay: 0.14, ease: EASE });
       }
-      const lift = veil
+      if (uiFade.length) {
+        animate(uiFade, { opacity: [1, 0] }, { duration: 0.3, delay: 0.04, ease: EASE_IN });
+      }
+      if (wordFade.length) {
+        // The wordmark lingers a beat as the room emerges, then dissolves into it.
+        animate(wordFade, { opacity: [1, 0], y: [0, -10] }, { duration: 0.32, delay: 0.1, ease: EASE_IN });
+      }
+      const dissolve = veil
         ? animate(
             veil,
-            { y: ['0%', '-100%'] },
-            { duration: EXIT_MS / 1000, delay: EXIT_DELAY / 1000, ease: [0.72, 0, 0.16, 1] }
+            { y: [0, -56], opacity: [1, 0] },
+            { duration: EXIT_MS / 1000, ease: INTRO_EXIT_EASE }
           )
         : null;
-      setTimeout(settle, EXIT_MS + EXIT_DELAY + 110);
-      if (lift && lift.finished && typeof lift.finished.then === 'function') {
-        lift.finished.then(settle).catch(settle);
+      setTimeout(settle, EXIT_MS + 80);
+      if (dissolve && dissolve.finished && typeof dissolve.finished.then === 'function') {
+        dissolve.finished.then(settle).catch(settle);
       }
     } catch {
       settle();

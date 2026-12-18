@@ -698,17 +698,18 @@ a:hover .zoom-frame img,
   color: var(--c-ink);
 }
 
-/* ---------- Intro / preloader: Linen Veil ---------- */
+/* ---------- Intro / preloader: Linen Scrim ---------- */
 .intro {
   display: none;
   position: fixed;
   inset: 0;
   z-index: 200;
+  place-items: center;
   color: var(--c-ink);
 }
 
 html.intro-pending .intro {
-  display: block;
+  display: grid;
 }
 
 html.intro-pending .hero [data-hero-line] {
@@ -719,40 +720,27 @@ html.intro-pending .hero [data-hero-item] {
   opacity: 0;
 }
 
+/* The header arrives with the scrim dissolve instead of ghosting through it. */
+html.intro-pending .site-header {
+  opacity: 0;
+}
+
+/* A translucent greige linen scrim over the real hero: the room is faintly
+   felt from the first frame and dissolves through as the linen drifts up. */
 .intro__veil {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
-  background-color: #d8cdbd;
+  background-color: rgba(199, 191, 180, 0.95);
   background-image:
-    radial-gradient(115% 85% at 50% 36%, rgba(255, 251, 243, 0.62) 0%, rgba(255, 251, 243, 0) 64%),
-    radial-gradient(90% 70% at 50% 100%, rgba(73, 59, 41, 0.14) 0%, rgba(73, 59, 41, 0) 70%),
+    radial-gradient(115% 85% at 50% 34%, rgba(250, 246, 238, 0.56) 0%, rgba(250, 246, 238, 0) 64%),
+    radial-gradient(90% 70% at 50% 100%, rgba(70, 58, 44, 0.15) 0%, rgba(70, 58, 44, 0) 70%),
     repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.1) 0 1px, transparent 1px 5px),
-    repeating-linear-gradient(0deg, rgba(66, 52, 34, 0.055) 0 1px, transparent 1px 5px),
-    repeating-linear-gradient(90deg, rgba(66, 52, 34, 0.035) 0 2px, transparent 2px 11px),
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.06) 0 2px, transparent 2px 13px);
-  will-change: transform;
-}
-
-/* Soft trailing edge while the linen lifts away from the hero. */
-.intro__veil::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -28px;
-  height: 28px;
-  background: linear-gradient(to bottom, rgba(45, 34, 20, 0.16), rgba(45, 34, 20, 0));
-  opacity: 0;
-  transition: opacity 0.25s ease;
+    repeating-linear-gradient(0deg, rgba(60, 48, 34, 0.05) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(60, 48, 34, 0.03) 0 2px, transparent 2px 11px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.055) 0 2px, transparent 2px 13px);
+  will-change: transform, opacity;
   pointer-events: none;
-}
-
-.intro.is-leaving .intro__veil::after {
-  opacity: 1;
 }
 
 .intro.is-leaving {
@@ -760,6 +748,8 @@ html.intro-pending .hero [data-hero-item] {
 }
 
 .intro__center {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -792,6 +782,7 @@ html.intro-pending .hero [data-hero-item] {
 
 .intro__progress {
   position: absolute;
+  z-index: 2;
   left: 0;
   right: 0;
   bottom: clamp(64px, 9vh, 86px);
@@ -813,6 +804,7 @@ html.intro-pending .hero [data-hero-item] {
 
 .intro__skip {
   position: absolute;
+  z-index: 2;
   right: clamp(20px, 4vw, 48px);
   bottom: clamp(20px, 4vw, 40px);
   background: none;
